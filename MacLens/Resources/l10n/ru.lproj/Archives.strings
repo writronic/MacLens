@@ -1,0 +1,9 @@
+"Unable to open damaged archive “%@”." = "Не удалось открыть повреждённый архив «%@».";
+"MacLens can open password-protected archives in ZIP format only." = "MacLens может открывать архивы, защищённые паролем, только в формате ZIP.";
+"Next Archive" = "Следующий архив";
+"Previous Archive" = "Предыдущий архив";
+"Enter the password for “%@”." = "Введите пароль для «%@».";
+"Password" = "Пароль";
+"The password is incorrect. Try again." = "Пароль введён неверно. Попробуйте ещё раз.";
+"Pages Read" = "Прочитанные страницы";
+"Cancel" = "Отменить";

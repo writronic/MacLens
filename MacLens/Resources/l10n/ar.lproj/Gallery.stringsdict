@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld images</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@images@</string>
+		<key>images</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>%lld صورة</string>
+			<key>one</key>
+			<string>صورة واحدة</string>
+			<key>two</key>
+			<string>صورتان</string>
+			<key>few</key>
+			<string>%lld صور</string>
+			<key>many</key>
+			<string>%lld صورة</string>
+			<key>other</key>
+			<string>%lld صورة</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

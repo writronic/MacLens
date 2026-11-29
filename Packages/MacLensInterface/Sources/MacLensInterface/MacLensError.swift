@@ -1,0 +1,31 @@
+public enum MacLensError: Error, Sendable, Equatable {
+    case cannotOpen
+    case cannotListFolder
+    case fileNotFound
+    case emptyFile
+    case noPermission
+    case unsupportedFormat
+    case damaged
+    case tooLarge
+    case cannotWatchFolder
+    case nameTaken
+    case nameInvalid
+    case cannotTrash
+    case cannotChangeFile
+    case cannotDownload
+    case addressNotFound
+    case cannotReadInfo
+    case formatCannotStore
+    case fileLocked
+    case readOnlyVolume
+    case diskFull
+    case fileBusy
+    case cannotPlay
+    case damagedArchive
+    case emptyArchive
+    case passwordRequired
+    case wrongPassword
+    case unsupportedEncryption
+    case cannotSave
+    case cannotEdit
+}

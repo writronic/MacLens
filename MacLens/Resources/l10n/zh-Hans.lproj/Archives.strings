@@ -1,0 +1,9 @@
+"Unable to open damaged archive “%@”." = "无法打开损坏的归档文件“%@”。";
+"MacLens can open password-protected archives in ZIP format only." = "MacLens仅能打开受密码保护的ZIP格式归档文件。";
+"Next Archive" = "下一个归档";
+"Previous Archive" = "上一个归档";
+"Enter the password for “%@”." = "请输入“%@”的密码。";
+"Password" = "密码";
+"The password is incorrect. Try again." = "密码错误。请重试。";
+"Pages Read" = "已读取页面";
+"Cancel" = "取消";

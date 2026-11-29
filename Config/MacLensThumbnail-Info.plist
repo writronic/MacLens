@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>MacLens</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionAttributes</key>
+		<dict>
+			<key>QLThumbnailMinimumDimension</key>
+			<integer>0</integer>
+			<key>QLSupportedContentTypes</key>
+			<array>
+				<string>com.writronic.maclens.qoi</string>
+				<string>com.writronic.maclens.wbmp</string>
+				<string>com.writronic.maclens.b64</string>
+				<string>com.writronic.maclens.pcx</string>
+				<string>com.writronic.maclens.xpm</string>
+				<string>com.writronic.maclens.cut</string>
+				<string>com.adobe.photoshop-large-image</string>
+				<string>public.xbitmap-image</string>
+				<string>com.writronic.maclens.xcf</string>
+				<string>com.writronic.maclens.emf</string>
+				<string>com.writronic.maclens.wmf</string>
+				<string>com.writronic.maclens.wpg</string>
+				<string>com.writronic.maclens.pcd</string>
+				<string>com.writronic.maclens.flif</string>
+				<string>com.writronic.maclens.kdc</string>
+				<string>com.writronic.maclens.mdc</string>
+				<string>com.writronic.maclens.mef</string>
+				<string>com.writronic.maclens.x3f</string>
+				<string>com.kodak.flashpix-image</string>
+			</array>
+		</dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.quicklook.thumbnail</string>
+		<key>NSExtensionPrincipalClass</key>
+		<string>$(PRODUCT_MODULE_NAME).ThumbnailProvider</string>
+	</dict>
+</dict>
+</plist>

@@ -1,0 +1,318 @@
+name: Video engine
+
+on:
+  push:
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    paths: [scripts/video-engine.sh, 'VideoEngine/**', MacLensKit/Video/EngineBridge.swift]
+  pull_request:
+    paths: [scripts/video-engine.sh, 'VideoEngine/**', MacLensKit/Video/EngineBridge.swift]
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: video-engine-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+      file: ${{ steps.decide.outputs.file }}
+      stamp: ${{ steps.decide.outputs.stamp }}
+      newer: ${{ steps.decide.outputs.newer }}
+    steps:
+      - name: Keep the schedule alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/video-engine.yml/enable"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: decide
+        name: Decide whether to build
+        run: scripts/video-engine.sh check
+
+  propose:
+    needs: check
+    if: ${{ !cancelled() && needs.check.outputs.newer != '' && github.ref == 'refs/heads/main' }}
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      file: ${{ steps.propose.outputs.file }}
+      date: ${{ steps.propose.outputs.date }}
+      size: ${{ steps.propose.outputs.size }}
+      sha256: ${{ steps.propose.outputs.sha256 }}
+      kit: ${{ steps.propose.outputs.kit }}
+      vlc: ${{ steps.propose.outputs.vlc }}
+      pin_date: ${{ steps.propose.outputs.pin_date }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: propose
+        name: Download the newer VLCKit and find its source
+        env:
+          NEWER: ${{ needs.check.outputs.newer }}
+        run: scripts/video-engine.sh propose "$NEWER" "$RUNNER_TEMP/new.tar.xz"
+
+  request:
+    needs: propose
+    if: ${{ !cancelled() && needs.propose.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      FILE: ${{ needs.propose.outputs.file }}
+      DATE: ${{ needs.propose.outputs.date }}
+      SIZE: ${{ needs.propose.outputs.size }}
+      SHA256: ${{ needs.propose.outputs.sha256 }}
+      KIT: ${{ needs.propose.outputs.kit }}
+      VLC: ${{ needs.propose.outputs.vlc }}
+      PIN_DATE: ${{ needs.propose.outputs.pin_date }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: gate
+        name: Check the engine bot's client ID and key
+        env:
+          CLIENT_ID: ${{ vars.ENGINE_BOT_CLIENT_ID }}
+          HAVE_KEY: ${{ secrets.ENGINE_BOT_PRIVATE_KEY != '' }}
+        run: |
+          if [ -z "$CLIENT_ID" ] || [ "$HAVE_KEY" != true ]; then
+            echo "::error::A newer VLCKit is available: $FILE. ENGINE_BOT_CLIENT_ID or ENGINE_BOT_PRIVATE_KEY is empty, so no pull request is opened. Update the pin in scripts/video-engine.sh."
+            exit 1
+          fi
+      - id: token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510
+        with:
+          client-id: ${{ vars.ENGINE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.ENGINE_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          BOT_LOGIN: ${{ steps.token.outputs.app-slug }}[bot]
+        run: scripts/video-engine.sh request "$FILE" "$DATE" "$SIZE" "$SHA256" "$KIT" "$VLC" "$PIN_DATE"
+
+  trial:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build the pinned VLCKit unsigned and play the test clip
+        run: scripts/video-engine.sh trial "$RUNNER_TEMP/trial"
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.gate.outputs.ready }}
+      sha256: ${{ steps.fetch.outputs.sha256 }}
+      kit: ${{ steps.fetch.outputs.kit }}
+      vlc: ${{ steps.fetch.outputs.vlc }}
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      FILE: ${{ needs.check.outputs.file }}
+      STAMP: ${{ needs.check.outputs.stamp }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: gate
+        name: Check the signing secrets
+        env:
+          P12: ${{ secrets.DEV_ID_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.DEV_ID_P12_PASSWORD }}
+        run: |
+          if [ -n "$P12" ] && [ -n "$P12_PASSWORD" ] && [ -n "$TEAM_ID" ]; then
+            echo ready=true >> "$GITHUB_OUTPUT"
+          else
+            echo "DEV_ID_P12_BASE64, DEV_ID_P12_PASSWORD or APPLE_TEAM_ID is empty, so this job builds nothing. Forks get no secrets."
+            echo ready=false >> "$GITHUB_OUTPUT"
+          fi
+      - name: Show the toolchain
+        if: steps.gate.outputs.ready == 'true'
+        run: xcrun swift --version
+      - id: fetch
+        name: Download the VLCKit tarball
+        if: steps.gate.outputs.ready == 'true'
+        run: scripts/video-engine.sh fetch "$FILE" "$RUNNER_TEMP/vlckit.tar.xz"
+      - name: Import the signing certificate
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          P12: ${{ secrets.DEV_ID_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.DEV_ID_P12_PASSWORD }}
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/engine-signing.keychain-db"
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 24)"
+          echo "::add-mask::$KEYCHAIN_PASSWORD"
+          printf '%s' "$P12" | base64 --decode -o "$RUNNER_TEMP/engine.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$RUNNER_TEMP/engine.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH" > /dev/null
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          rm -f "$RUNNER_TEMP/engine.p12"
+      - name: Build, sign and check the bundle
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN_PATH" | awk -v team="$TEAM_ID" '/Developer ID Application/ && index($0, team) { print $2; exit }')"
+          if [ -z "$IDENTITY" ]; then
+            echo "The certificate holds no Developer ID Application identity for the release team."
+            exit 1
+          fi
+          VERSION="${STAMP:0:4}.${STAMP:4:2}.${STAMP:6:2}"
+          scripts/video-engine.sh build "$RUNNER_TEMP/vlckit.tar.xz" "$VERSION" "$RUNNER_TEMP/out" "$IDENTITY"
+      - name: Pack the bundle and SmokeHost
+        if: steps.gate.outputs.ready == 'true'
+        run: COPYFILE_DISABLE=1 tar -cf "$RUNNER_TEMP/engine.tar" -C "$RUNNER_TEMP/out" MacLensVideoEngine.bundle SmokeHost
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          path: ${{ runner.temp }}/engine.tar
+          archive: false
+          retention-days: 1
+          if-no-files-found: error
+      - name: Remove the signing keychain
+        if: always() && steps.gate.outputs.ready == 'true'
+        run: |
+          if [ -n "${KEYCHAIN_PATH:-}" ]; then
+            security delete-keychain "$KEYCHAIN_PATH" || true
+          fi
+          rm -f "$RUNNER_TEMP/engine.p12"
+
+  smoke:
+    needs: build
+    if: needs.build.outputs.ready == 'true'
+    strategy:
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      libvlc: ${{ steps.smoke.outputs.libvlc }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: engine.tar
+          path: ${{ runner.temp }}/dl
+      - id: smoke
+        name: Run SmokeHost
+        run: |
+          mkdir "$RUNNER_TEMP/out"
+          tar -xf "$RUNNER_TEMP/dl/engine.tar" -C "$RUNNER_TEMP/out"
+          scripts/video-engine.sh smoke "$RUNNER_TEMP/out"
+
+  publish:
+    needs: [check, build, smoke]
+    if: needs.build.outputs.ready == 'true'
+    runs-on: macos-15
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      STAMP: ${{ needs.check.outputs.stamp }}
+      UPSTREAM: ${{ needs.check.outputs.file }}
+      UPSTREAM_SHA256: ${{ needs.build.outputs.sha256 }}
+      KIT: ${{ needs.build.outputs.kit }}
+      VLC: ${{ needs.build.outputs.vlc }}
+      LIBVLC: ${{ needs.smoke.outputs.libvlc }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: gate
+        name: Check the notarization secrets
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$APPLE_ID" ] && [ -n "$APPLE_APP_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; then
+            echo ready=true >> "$GITHUB_OUTPUT"
+          else
+            echo "APPLE_ID, APPLE_APP_PASSWORD or APPLE_TEAM_ID is empty, so this job publishes nothing. Forks get no secrets."
+            echo ready=false >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          name: engine.tar
+          path: ${{ runner.temp }}/dl
+      - name: Unpack the bundle and pack the source
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          mkdir "$RUNNER_TEMP/pack"
+          tar -xf "$RUNNER_TEMP/dl/engine.tar" -C "$RUNNER_TEMP/pack"
+          scripts/video-engine.sh source "$RUNNER_TEMP/pack" "$STAMP" "$UPSTREAM" "$KIT" "$VLC"
+      - name: Store the notary profile
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          NOTARY_KEYCHAIN="$RUNNER_TEMP/notary.keychain-db"
+          KCPW="$(uuidgen)"
+          security create-keychain -p "$KCPW" "$NOTARY_KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$NOTARY_KEYCHAIN"
+          security unlock-keychain -p "$KCPW" "$NOTARY_KEYCHAIN"
+          security list-keychains -d user -s "$NOTARY_KEYCHAIN"
+          xcrun notarytool store-credentials macLens --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --keychain "$NOTARY_KEYCHAIN"
+          echo "NOTARY_KEYCHAIN=$NOTARY_KEYCHAIN" >> "$GITHUB_ENV"
+      - name: Notarize, staple and zip
+        if: steps.gate.outputs.ready == 'true'
+        run: scripts/video-engine.sh notarize "$RUNNER_TEMP/pack" "$STAMP"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          subject-path: |
+            ${{ runner.temp }}/pack/MacLensVideoEngine-${{ needs.check.outputs.stamp }}.zip
+            ${{ runner.temp }}/pack/MacLensVideoEngine-${{ needs.check.outputs.stamp }}-source.tar.xz
+      - name: Publish to the video-engine release
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: scripts/video-engine.sh publish "$RUNNER_TEMP/pack" "$STAMP" "$UPSTREAM" "$UPSTREAM_SHA256" "$LIBVLC"
+      - name: Remove the notary keychain
+        if: always() && steps.gate.outputs.ready == 'true'
+        run: security delete-keychain "$RUNNER_TEMP/notary.keychain-db" 2>/dev/null || true

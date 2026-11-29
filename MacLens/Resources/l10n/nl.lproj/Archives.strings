@@ -1,0 +1,9 @@
+"Unable to open damaged archive “%@”." = "Het beschadigde archief ‘%@’ kan niet worden geopend.";
+"MacLens can open password-protected archives in ZIP format only." = "MacLens kan alleen met een wachtwoord beveiligde archieven in ZIP-indeling openen.";
+"Next Archive" = "Volgend archief";
+"Previous Archive" = "Vorig archief";
+"Enter the password for “%@”." = "Voer het wachtwoord in voor ‘%@’.";
+"Password" = "Wachtwoord";
+"The password is incorrect. Try again." = "Het wachtwoord is onjuist. Probeer het opnieuw.";
+"Pages Read" = "Gelezen pagina’s";
+"Cancel" = "Annuleer";

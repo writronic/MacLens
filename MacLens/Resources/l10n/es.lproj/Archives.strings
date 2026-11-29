@@ -1,0 +1,9 @@
+"Unable to open damaged archive “%@”." = "No se puede abrir el archivo comprimido dañado “%@”.";
+"MacLens can open password-protected archives in ZIP format only." = "MacLens solo puede abrir archivos comprimidos protegidos con contraseña en formato ZIP.";
+"Next Archive" = "Archivo comprimido siguiente";
+"Previous Archive" = "Archivo comprimido anterior";
+"Enter the password for “%@”." = "Introduce la contraseña para “%@”.";
+"Password" = "Contraseña";
+"The password is incorrect. Try again." = "La contraseña es incorrecta. Inténtalo de nuevo.";
+"Pages Read" = "Páginas leídas";
+"Cancel" = "Cancelar";

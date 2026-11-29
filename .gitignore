@@ -1,0 +1,10 @@
+/MacLensKit/Engine/*.xcframework
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.build/
+.swiftpm/
+*.xcarchive
+*.dSYM

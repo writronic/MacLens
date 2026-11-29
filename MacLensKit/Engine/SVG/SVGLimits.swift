@@ -1,0 +1,33 @@
+enum SVGLimits {
+    static let fileBytes = 256 << 20
+    static let declarations = 64
+    static let entityValueBytes = 1024
+    static let expansionBytes = 16 << 20
+    static let depth = 256
+    static let elements = 1_000_000
+    static let number = 1e9
+    static let liftBytes = 64 << 10
+    static let attributes = 10_000
+    static let pathSegments = 4_000_000
+    static let dashesPerPath = 100_000
+    static let dashesPerRender = 4_000_000
+    static let renderCancelCheck = 1024
+    static let expandedNodes = 1_000_000
+    static let referenceDepth = 64
+    static let styleTests = 100_000_000
+    static let gradientStops = 1024
+    static let spreadPeriods = 1_000_000
+    static let tilesPerFill = 1_000_000
+    static let tilesPerRender = 16_000_000
+    static let liveBuffers = 4.0
+    static let renderBuffers = 64.0
+    static let characters = 200_000
+    static let imagePixels = 400_000_000.0
+    static let renderImagePixels = 2_000_000_000.0
+    static let imageDepth = 3
+    static let filterPrimitives = 64
+    static let blurPixels = 1024.0
+    static let morphologyPixels = 400.0
+    static let filtersPerRender = 10_000
+    static let filterBytes = Double(1 << 30)
+}

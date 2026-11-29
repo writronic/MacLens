@@ -1,0 +1,25 @@
+MacLens Video Engine
+
+This package adds a video engine to MacLens. It is a separate download. MacLens works without it. Published by Writronic.
+
+What is inside
+
+MacLensVideoEngine, the wrapper: source at https://github.com/writronic/MacLens, in the folders VideoEngine and MacLensKit/Video. Licence: GPL-3.0 or later.
+
+VLCKit.framework, a prebuilt library from VideoLAN, signed again by Writronic with its headers removed. It holds libVLC, VLC's modules and the libraries they use, in one binary. Nothing in it was changed.
+VLCKit and libVLC: Copyright the VideoLAN team and the VLC authors. Project pages: https://www.videolan.org/vlc/libvlc.html and https://code.videolan.org/videolan/VLCKit. Binary packages: https://download.videolan.org/pub/cocoapods/prod/.
+VLC source: https://code.videolan.org/videolan/vlc. VLCKit source: https://code.videolan.org/videolan/VLCKit. Version details of each package: the manifest and the source archive published beside it, at https://github.com/writronic/MacLens/releases/tag/video-engine.
+
+Licences
+
+The text of the GNU Lesser General Public License, version 2.1, is in the file COPYING beside this one. VideoLAN ships that file with VLCKit.
+The VLCKit binary also names these licences in its own text: LGPL-2.1 or later, GPL-2.0 or later, GPL-3.0 or later. VLC's parts are under the licences their authors chose. This package as a whole is distributed under GPL-3.0 or later, the licence of MacLens: https://www.gnu.org/licenses/gpl-3.0.html.
+
+Source code and a written offer
+
+Each package is published with a source archive beside it, holding the wrapper and the VLCKit and VLC source of that package.
+For three years from the day a package was published, Writronic will give anyone who asks a complete copy of the source of that package, including the libraries it links that the archive does not hold, for no more than the cost of making the copy. Ask at https://github.com/writronic/MacLens/issues.
+
+Names
+
+VLC and VideoLAN are names of their owners. This package is not made or endorsed by VideoLAN.
