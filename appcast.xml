@@ -1,9 +1,14 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
-        <title>MacLens Updates</title>
-        <link>https://github.com/writronic/MacLens</link>
-        <description>Most recent changes with links to updates.</description>
-        <language>en</language>
+        <title>MacLens</title>
+        <item>
+            <title>0.1.0</title>
+            <pubDate>Sun, 29 Nov 2026 11:12:29 +0000</pubDate>
+            <sparkle:version>1</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/writronic/MacLens/releases/download/v0.1.0/MacLens.dmg" length="18136526" type="application/octet-stream" sparkle:edSignature="UrA+7Bmm6LjFK+5LWvQtCQRMB+POUFn4uvkf1+8myoX3iYVN7vzsSgMGLDpNN+Cyw5SDoXi7mfmZhvdAiiQQDQ=="/>
+        </item>
     </channel>
 </rss>
